@@ -1,0 +1,6 @@
+{
+  "name": "Arcade Vault",
+  "description": "Personal curated gaming hub, editorial reviews, live vote rankings, and gaming industry news.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
