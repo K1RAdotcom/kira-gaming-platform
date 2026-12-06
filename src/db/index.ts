@@ -8,15 +8,28 @@ declare global {
 
 export const createPool = (): Pool => {
   if (!global._postgresPool) {
-    const sqlHost = process.env.SQL_HOST;
+    const rawHost = process.env.SQL_HOST?.trim();
+    const isSocketPath = Boolean(rawHost?.startsWith('/'));
+
+    let host = rawHost;
+    let port: number | undefined;
+    if (rawHost && !isSocketPath) {
+      const lastColon = rawHost.lastIndexOf(':');
+      if (lastColon > 0) {
+        const candidatePort = Number(rawHost.slice(lastColon + 1));
+        if (Number.isInteger(candidatePort) && candidatePort > 0 && candidatePort <= 65535) {
+          host = rawHost.slice(0, lastColon);
+          port = candidatePort;
+        }
+      }
+    }
+
     const isRemoteTcpHost =
-      Boolean(sqlHost) &&
-      !sqlHost!.startsWith('/') &&
-      sqlHost !== 'localhost' &&
-      sqlHost !== '127.0.0.1';
+      Boolean(host) && !isSocketPath && host !== 'localhost' && host !== '127.0.0.1';
 
     global._postgresPool = new Pool({
-      host: sqlHost,
+      host,
+      ...(port ? { port } : {}),
       user: process.env.SQL_USER,
       password: process.env.SQL_PASSWORD,
       database: process.env.SQL_DB_NAME,
