@@ -8,6 +8,8 @@ import { getGameTitleFontClass } from '../utils/gameTypography';
 interface GamesSectionProps {
   games: Game[];
   loading: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   searchQuery: string;
   onSearchChange: (value: string) => void;
   onVote: (gameId: string) => void;
@@ -21,6 +23,8 @@ type ViewMode = 'grid' | 'list';
 export function GamesSection({
   games,
   loading,
+  error = null,
+  onRetry,
   searchQuery,
   onSearchChange,
   onVote,
@@ -162,6 +166,24 @@ export function GamesSection({
               className="h-72 animate-pulse rounded-xl border border-[#262833] bg-[#121318]"
             />
           ))}
+        </div>
+      ) : error && games.length === 0 ? (
+        <div className="mt-8 rounded-xl border border-[#262833] bg-[#121318] px-6 py-12 text-center">
+          <h3 className="font-display text-lg font-bold text-white">Unable to load games</h3>
+          <p className="mt-1 text-sm text-zinc-400">
+            Please check your connection and try again.
+          </p>
+          {onRetry && (
+            <div className="mt-5">
+              <button
+                type="button"
+                onClick={onRetry}
+                className="font-nav rounded-lg bg-[#E11D48] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#FB2C56]"
+              >
+                Try Again
+              </button>
+            </div>
+          )}
         </div>
       ) : filteredGames.length === 0 ? (
         <div className="mt-8 rounded-xl border border-[#262833] bg-[#121318] px-6 py-12 text-center">

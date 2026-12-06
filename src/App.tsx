@@ -39,6 +39,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<ActiveSection>('home');
   const [games, setGames] = useState<Game[]>([]);
   const [gamesLoading, setGamesLoading] = useState(true);
+  const [gamesError, setGamesError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [newsArticles, setNewsArticles] = useState<NewsArticle[]>([]);
@@ -75,11 +76,14 @@ export default function App() {
   const loadGames = useCallback(
     async (token?: string | null) => {
       setGamesLoading(true);
+      setGamesError(null);
       try {
         const list = await fetchGames(token);
         setGames(sortGamesByRank(list));
       } catch (err) {
-        notify(err instanceof Error ? err.message : 'Unable to load games', 'error');
+        const msg = err instanceof Error ? err.message : 'Unable to load games';
+        setGamesError(msg);
+        notify(msg, 'error');
       } finally {
         setGamesLoading(false);
       }
@@ -262,6 +266,9 @@ export default function App() {
             </div>
             <CoverflowStage
               games={games}
+              loading={gamesLoading}
+              error={gamesError}
+              onRetry={() => void loadGames(idToken)}
               onVote={handleVote}
               onSelectGame={(id) => setSelectedGameId(id)}
             />
@@ -278,6 +285,8 @@ export default function App() {
               <GamesSection
                 games={games}
                 loading={gamesLoading}
+                error={gamesError}
+                onRetry={() => void loadGames(idToken)}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
                 onVote={handleVote}
@@ -290,6 +299,8 @@ export default function App() {
               <RankingsSection
                 games={games}
                 loading={gamesLoading}
+                error={gamesError}
+                onRetry={() => void loadGames(idToken)}
                 onVote={handleVote}
                 onSelectGame={(id) => setSelectedGameId(id)}
               />

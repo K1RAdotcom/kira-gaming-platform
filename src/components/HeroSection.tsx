@@ -48,7 +48,7 @@ export function HeroSection({
           <video
             ref={videoRef}
             src="/assets/aistudio/b195f599ae0f6b3880d1204183101bcd_720w_d680a6da.mp4"
-            poster="/src/assets/images/hero_arcade_vault_1796467235546.jpg"
+            preload="auto"
             autoPlay
             loop
             muted={muted}
@@ -57,11 +57,9 @@ export function HeroSection({
             className="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
-          <img
-            src="/src/assets/images/hero_arcade_vault_1796467235546.jpg"
-            alt="k1ra.exe arcade gaming setup"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover"
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(225,29,72,0.28),transparent_55%),linear-gradient(135deg,#0B0C10_0%,#141620_100%)]"
           />
         )}
 

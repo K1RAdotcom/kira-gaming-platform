@@ -7,11 +7,20 @@ import { getGameTitleFontClass } from '../utils/gameTypography';
 interface RankingsSectionProps {
   games: Game[];
   loading: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   onVote: (gameId: string) => void;
   onSelectGame: (gameId: string) => void;
 }
 
-export function RankingsSection({ games, loading, onVote, onSelectGame }: RankingsSectionProps) {
+export function RankingsSection({
+  games,
+  loading,
+  error = null,
+  onRetry,
+  onVote,
+  onSelectGame,
+}: RankingsSectionProps) {
   const rankedGames = [...games].sort((a, b) => {
     if (b.totalVotes !== a.totalVotes) return b.totalVotes - a.totalVotes;
     if (b.averageRating !== a.averageRating) return b.averageRating - a.averageRating;
@@ -56,6 +65,19 @@ export function RankingsSection({ games, loading, onVote, onSelectGame }: Rankin
           {[1, 2, 3, 4].map((n) => (
             <div key={n} className="h-20 animate-pulse rounded-xl border border-[#262833] bg-[#101116]" />
           ))}
+        </div>
+      ) : error && rankedGames.length === 0 ? (
+        <div className="mt-8 rounded-xl border border-[#262833] bg-[#101116] p-12 text-center">
+          <p className="text-sm text-zinc-300">Unable to load rankings right now.</p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="font-nav mt-4 rounded-lg bg-[#E11D48] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#FB2C56]"
+            >
+              Try Again
+            </button>
+          )}
         </div>
       ) : rankedGames.length === 0 ? (
         <div className="mt-8 rounded-xl border border-[#262833] bg-[#101116] p-12 text-center text-sm text-zinc-400">

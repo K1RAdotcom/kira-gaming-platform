@@ -7,6 +7,9 @@ import { StarRating } from './StarRating';
 
 interface CoverflowStageProps {
   games: Game[];
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   onVote: (gameId: string) => void;
   onSelectGame: (gameId: string) => void;
 }
@@ -15,7 +18,14 @@ function wrapMod(n: number, m: number): number {
   return ((n % m) + m) % m;
 }
 
-export function CoverflowStage({ games, onVote, onSelectGame }: CoverflowStageProps) {
+export function CoverflowStage({
+  games,
+  loading = false,
+  error = null,
+  onRetry,
+  onVote,
+  onSelectGame,
+}: CoverflowStageProps) {
   const showcaseGames = games;
   const count = showcaseGames.length;
 
@@ -182,7 +192,58 @@ export function CoverflowStage({ games, onVote, onSelectGame }: CoverflowStagePr
     }
   };
 
-  if (count === 0) return null;
+  if (count === 0) {
+    if (loading) {
+      return (
+        <section aria-label="Featured Games Deck" className="relative w-full py-7 sm:py-10">
+          <div className="mx-auto max-w-2xl px-4 text-center">
+            <p className="font-stats text-xs font-bold tracking-[0.16em] text-[#FACC15]">
+              Featured Deck
+            </p>
+            <h2 className="mt-1.5 font-hero text-lg font-extrabold tracking-[-0.02em] text-white sm:text-3xl">
+              Interactive Arcade Showcase
+            </h2>
+          </div>
+          <div className="mx-auto mt-6 flex max-w-4xl items-center justify-center gap-4 px-4">
+            <div className="hidden h-56 w-44 animate-pulse rounded-2xl border border-[#262833] bg-[#121318] sm:block" />
+            <div className="h-64 w-52 animate-pulse rounded-2xl border border-[#262833] bg-[#161821]" />
+            <div className="hidden h-56 w-44 animate-pulse rounded-2xl border border-[#262833] bg-[#121318] sm:block" />
+          </div>
+        </section>
+      );
+    }
+
+    if (error) {
+      return (
+        <section aria-label="Featured Games Deck" className="relative w-full py-7 sm:py-10">
+          <div className="mx-auto max-w-2xl px-4 text-center">
+            <p className="font-stats text-xs font-bold tracking-[0.16em] text-[#FACC15]">
+              Featured Deck
+            </p>
+            <h2 className="mt-1.5 font-hero text-lg font-extrabold tracking-[-0.02em] text-white sm:text-3xl">
+              Interactive Arcade Showcase
+            </h2>
+            <div className="mt-5 rounded-xl border border-[#262833] bg-[#101116] px-6 py-8">
+              <p className="text-sm text-zinc-300">
+                Unable to load featured games right now.
+              </p>
+              {onRetry && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="font-nav mt-4 inline-flex items-center justify-center rounded-lg bg-[#E11D48] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#FB2C56]"
+                >
+                  Try Again
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    return null;
+  }
 
   // Bounded circular-arc 3D geometry that scales seamlessly from 320px phones to 2560px+ screens
   const isSmallMobile = stageWidth < 480;
