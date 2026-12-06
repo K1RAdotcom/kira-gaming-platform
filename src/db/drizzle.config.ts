@@ -3,12 +3,12 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
-const sqlHost = process.env.SQL_HOST;
+const rawHost = process.env.SQL_HOST?.trim();
 const sqlDbName = process.env.SQL_DB_NAME;
 const user = process.env.SQL_ADMIN_USER;
 const password = process.env.SQL_ADMIN_PASSWORD;
 
-if (!sqlHost) {
+if (!rawHost) {
   throw new Error('SQL_HOST must be set in environment variables.');
 }
 if (!sqlDbName) {
@@ -21,6 +21,22 @@ if (!password) {
   throw new Error('SQL_ADMIN_PASSWORD must be set in environment variables.');
 }
 
+const isSocketPath = rawHost.startsWith('/');
+let host = rawHost;
+let port: number | undefined;
+if (!isSocketPath) {
+  const lastColon = rawHost.lastIndexOf(':');
+  if (lastColon > 0) {
+    const candidatePort = Number(rawHost.slice(lastColon + 1));
+    if (Number.isInteger(candidatePort) && candidatePort > 0 && candidatePort <= 65535) {
+      host = rawHost.slice(0, lastColon);
+      port = candidatePort;
+    }
+  }
+}
+
+const isRemoteTcpHost = !isSocketPath && host !== 'localhost' && host !== '127.0.0.1';
+
 console.log(`Using user: ${user} to connect to database.`);
 
 export default defineConfig({
@@ -29,11 +45,12 @@ export default defineConfig({
   dialect: 'postgresql',
   schemaFilter: ['public'],
   dbCredentials: {
-    host: sqlHost,
+    host,
+    ...(port ? { port } : {}),
     user,
     password,
     database: sqlDbName,
-    ssl: false,
+    ssl: isRemoteTcpHost ? { rejectUnauthorized: false } : false,
   },
   verbose: true,
 });
